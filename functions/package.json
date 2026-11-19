@@ -13,7 +13,7 @@
     "test:pdf": "ts-node test/pdf-generation-test.ts"
   },
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "dist/index.js",
   "dependencies": {

@@ -165,7 +165,7 @@ Update the `node-version` field in the workflow files:
 - name: Setup Node.js
   uses: actions/setup-node@v4
   with:
-    node-version: '20'  # Change this version
+    node-version: '22'  # Change this version
 ```
 
 ### Adding Additional Build Steps
