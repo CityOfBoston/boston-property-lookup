@@ -1,10 +1,17 @@
+/**
+ * Abatement application sequence numbers (Firestore `abatement_sequences`).
+ *
+ * Each fiscal year starts at 10001. The value is embedded in abatement PDF barcodes as
+ * `{fiscalYear}{sequence}` (e.g. 202615001). Exemption PDFs barcode the parcel ID instead.
+ * See docs/domain/pdf-forms.md and docs/domain/exemptions-and-abatements.md.
+ */
 import * as admin from "firebase-admin";
 
 const db = admin.firestore();
 
 /**
- * Get the next sequence number for abatement applications for a given year.
- * Sequence numbers start at 10001 each year and increment atomically.
+ * Atomically allocate the next abatement sequence number for `year`.
+ * First call for a year creates the doc and returns 10001.
  *
  * @param year The fiscal year for the abatement application.
  * @return The next sequence number for the year.

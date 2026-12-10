@@ -1,30 +1,35 @@
 /**
- * Helper function to determine fiscal year and quarter based on a date.
- * If the date is before 7/1 of the year of the date, return the year of the date and quarter "3".
- * Otherwise, return the next year to the year of the date and quarter "1".
+ * Boston Assessing fiscal year + data half for EGIS filters.
+ *
+ * FY naming matches the frontend: July 1–June 30, named by ending calendar year.
+ * - Jan–Jun → quarter "3" (actual tax bill data → Layer 12)
+ * - Jul–Dec → quarter "1" (preliminary tax data → Layer 14), FY = calendarYear + 1
+ *
+ * See docs/domain/fiscal-year-and-taxes.md and docs/domain/egis-data.md.
  *
  * @param date The date to determine fiscal year and quarter for
- * @return Object containing year and quarter
+ * @return Object containing year and quarter ("1" | "3")
  */
 export function getFiscalYearAndQuarter(date: Date): { year: number; quarter: string } {
   const year = date.getFullYear();
   const month = date.getMonth(); // 0-indexed: 0=Jan, 6=July
 
-  // If date is before July 1st (month < 6), return current year with quarter 3
+  // Before July 1: still in FY named for this calendar year; use actual (Q3) tax layer.
   if (month < 6) {
     return {year, quarter: "3"};
   }
 
-  // If date is on or after July 1st (month >= 6), return next year with quarter 1
+  // On/after July 1: new FY (next calendar year's number); use preliminary (Q1) tax layer.
   return {year: year + 1, quarter: "1"};
 }
 
 /**
- * This is a client for making requests to the EGIS API.
+ * Client for Boston EGIS Assessing Online Data MapServer.
  *
- * The EGIS API is a RESTful API that allows you to get property details,
- * tax and parcel information for properties in Boston. It also contains
- * geospatial data for each property that will be
+ * Reads parcel geometry, owners, attributes, taxes, master/child (Layer 15), and
+ * citywide address rows (Layer 13) used for the search pairings index.
+ * Layer temporal-field patterns are documented in the TEMPORAL FIELD PATTERNS block below.
+ * Narrative: docs/domain/egis-data.md.
  */
 
 import {PropertyDetailsData, PropertyDetails} from "../types";

@@ -1,10 +1,11 @@
 /**
- * Fiscal Data Utility - Provides fiscal year configuration data
- * 
- * This module reads fiscal year data from fiscalData.yaml and provides
- * functions to retrieve:
- * - Tax rates (residential and commercial) by fiscal year
- * - Owner disclaimer dates that change quarterly (Q1 & Q3)
+ * Fiscal-year tax rates and owner-disclaimer cutoff dates from fiscalData.yaml.
+ *
+ * Rates are dollars per $1,000 of assessed value (residential vs commercial).
+ * Owner disclaimer dates change about twice per FY: q1 for July–December, q3 for January–June.
+ * Future FYs beyond the last configured year fall back to the latest configured rates/disclaimer
+ * so TimeChanger QA does not crash. Annual edits: docs/domain/fiscal-year-and-taxes.md,
+ * docs/operations/annual-update.md.
  */
 
 import fiscalDataConfig from './fiscalData.yaml';

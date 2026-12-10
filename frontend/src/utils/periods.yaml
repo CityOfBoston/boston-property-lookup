@@ -117,6 +117,8 @@ periods:
     
     # URLs and links
     how_we_tax_url: "https://www.boston.gov/departments/assessing/how-we-tax-your-property"
+    # TODO: replace with FY27 tax-rate history PDF once Assessing publishes it
+    # (also add/replace frontend/public/FY27-tax-rates.pdf). Tracked in docs/operations/active-todos.md
     tax_rate_history_url: "/FY26-tax-rates.pdf"
     residential_exemption_url: "#/form?parcelId={parcel_id}&formType=residential"
     personal_exemption_url: "#/form?parcelId={parcel_id}&formType=personal"
@@ -163,6 +165,8 @@ periods:
     
     # Links
     pay_taxes_url: "https://www.boston.gov/real-estate-taxes?input1={parcel_id}"
+    # Legacy / unused-by-primary-UI URL (FY24 boston.gov). Keep until cleaned up;
+    # primary link is property_taxes.tax_rate_history_url above. See docs/operations/active-todos.md
     tax_rate_history_url: "https://www.boston.gov/sites/default/files/file/2024/01/FY24%20Tax%20Rate%20History_1.pdf"
     how_we_tax_url: "https://www.boston.gov/departments/assessing/how-we-tax-your-property"
     residential_exemption_url: "#/form?parcelId={parcel_id}&formType=residential"

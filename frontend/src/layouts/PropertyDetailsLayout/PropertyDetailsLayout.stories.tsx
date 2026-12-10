@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
+import { BrowserRouter } from 'react-router-dom';
+import { DateProvider } from '@hooks/useDateContext';
 import PropertyDetailsLayout from './PropertyDetailsLayout';
 import {
   OverviewSection,
@@ -16,6 +18,15 @@ const meta = {
   parameters: {
     layout: 'fullscreen',
   },
+  decorators: [
+    (Story) => (
+      <BrowserRouter>
+        <DateProvider>
+          <Story />
+        </DateProvider>
+      </BrowserRouter>
+    ),
+  ],
   tags: ['autodocs'],
 } satisfies Meta<typeof PropertyDetailsLayout>;
 

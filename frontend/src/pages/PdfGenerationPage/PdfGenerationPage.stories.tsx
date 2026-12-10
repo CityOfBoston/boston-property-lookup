@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { DateProvider } from '@hooks/useDateContext';
 import PdfGenerationPage from './PdfGenerationPage';
 
 const meta = {
@@ -29,9 +30,11 @@ const meta = {
       
       return (
         <MemoryRouter initialEntries={[`/form?${searchParams.toString()}`]}>
-          <Routes>
-            <Route path="/form" element={<Story />} />
-          </Routes>
+          <DateProvider>
+            <Routes>
+              <Route path="/form" element={<Story />} />
+            </Routes>
+          </DateProvider>
         </MemoryRouter>
       );
     },
@@ -42,24 +45,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const ResidentialExemption: Story = {
+/** Jan–April filing window — form review / generate flow */
+export const ApplicationAvailable: Story = {
   args: {
     parcelId: '0123456789',
     formType: 'residential',
+    date: '2026-02-15',
   } as any,
 };
 
-export const PersonalExemption: Story = {
+/** Outside filing window — deadline-passed / not-available message */
+export const ApplicationUnavailable: Story = {
   args: {
     parcelId: '0123456789',
-    formType: 'personal',
+    formType: 'residential',
+    date: '2026-11-12',
   } as any,
 };
-
-export const Abatement: Story = {
-  args: {
-    parcelId: '0123456789',
-    formType: 'abatement',
-  } as any,
-};
-

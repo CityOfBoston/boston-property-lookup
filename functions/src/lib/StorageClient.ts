@@ -3,10 +3,30 @@ import * as zlib from "zlib";
 import {promisify} from "util";
 
 const gzip = promisify(zlib.gzip);
-const parcelIdAddressPairingsCacheBucket = admin.storage().bucket(process.env.PARCEL_ID_ADDRESS_PAIRINGS_CACHE_BUCKET!);
-const staticMapImageCacheBucket = admin.storage().bucket(process.env.STATIC_MAP_IMAGE_CACHE_BUCKET!);
-const pdfCacheBucket = admin.storage().bucket(process.env.PDF_CACHE_BUCKET!);
-const feedbackExportBucket = admin.storage().bucket(process.env.FEEDBACK_EXPORT_BUCKET!);
+
+/**
+ * Storage bucket wiring (synced to how production already behaves):
+ *
+ * - Pairings gzip files → dedicated bucket from `PARCEL_ID_ADDRESS_PAIRINGS_CACHE_BUCKET`
+ *   (`property-address-pairings-cache` / `-prod`).
+ * - Static maps, generated PDFs, and feedback CSV exports → the project's **default**
+ *   Firebase Storage bucket (`*.firebasestorage.app`). That is where objects already live;
+ *   previously the code read unset `STATIC_MAP_IMAGE_CACHE_BUCKET` / `PDF_CACHE_BUCKET` /
+ *   `FEEDBACK_EXPORT_BUCKET` and Admin fell through to this same default.
+ *
+ * Deploy may still define unused `STATIC_PROPERTY_MAP_IMAGES_BUCKET` (empty dedicated map
+ * buckets). This module does not read it. Do not point maps/PDFs at those buckets without
+ * a deliberate data migration.
+ *
+ * See docs/operations/environments.md and docs/operations/active-todos.md.
+ */
+const parcelIdAddressPairingsCacheBucket = admin.storage().bucket(
+  process.env.PARCEL_ID_ADDRESS_PAIRINGS_CACHE_BUCKET!
+);
+const defaultProjectBucket = admin.storage().bucket();
+const staticMapImageCacheBucket = defaultProjectBucket;
+const pdfCacheBucket = defaultProjectBucket;
+const feedbackExportBucket = defaultProjectBucket;
 
 /**
  * Retreives the signed URL of a static map image from the staticMapImageCacheBucket

@@ -178,32 +178,31 @@ export const embedBarcodeInPdf = async (
 };
 
 /**
- * Determine the appropriate form type based on property type code.
+ * Map requested form category to the on-disk template basename.
+ * Residential/personal map 1:1. Abatement picks short (residential LUCs) vs long (commercial).
  *
  * @param propertyTypeCode The property type code (4-digit LUC code, first digit is always 0).
  * @param formCategory The form category (residential, personal, or abatement).
- * @return The specific form type (for abatements: abatement_short or abatement_long).
+ * @return Template name: residential | personal | abatement_short | abatement_long.
  */
 export const determineFormType = (propertyTypeCode: string, formCategory: string): string => {
   if (formCategory !== "abatement") {
     return formCategory;
   }
 
-  // For abatements: residential properties use short form, commercial use long form
-  // Property type code is 4 digits (e.g., "0101"), first digit is always 0
-  // Extract the last 3 digits for classification
+  // Abatement: Assessing uses a short residential form vs a longer commercial form.
+  // Property type code is 4 digits (e.g. "0101"); classify using the last 3 digits.
   const last3Digits = propertyTypeCode.slice(-3);
   const code = parseInt(last3Digits, 10);
 
-  // Handle invalid codes - default to residential
+  // Invalid codes → short form (safer default for typical residential lookups).
   if (isNaN(code)) {
     console.warn(`[PdfGenerator] Invalid property type code: ${propertyTypeCode}, defaulting to residential`);
     return "abatement_short";
   }
 
-  // Commercial property ranges:
-  // 010-031, 111-129, 140, 200-999
-  const isCommercial = 
+  // Commercial LUC ranges (last 3 digits): 010–031, 111–129, 140, 200–999.
+  const isCommercial =
     (code >= 10 && code <= 31) ||
     (code >= 111 && code <= 129) ||
     code === 140 ||

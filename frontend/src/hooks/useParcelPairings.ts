@@ -1,5 +1,10 @@
 /**
- * Hook for managing parcel ID address pairings with caching and fuzzy search
+ * Loads the citywide parcel ID ↔ address search index and exposes Fuse.js search.
+ *
+ * Source of truth for the index is a gzip object in Cloud Storage, served by the
+ * `getCurrentParcelIdAddressPairings` callable. This hook inflates it (pako), caches in
+ * IndexedDB (same calendar year + 24h freshness), and builds fuzzy search structures.
+ * Ops: docs/domain/parcels-and-search.md, docs/operations/pairings-refresh.md.
  */
 
 import { useState, useEffect, useMemo } from 'react';

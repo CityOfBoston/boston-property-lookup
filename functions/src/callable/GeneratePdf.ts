@@ -1,6 +1,10 @@
 /**
- * Callable cloud function that generates pre-filled PDF forms for property tax applications.
- * Supports residential exemption, personal exemption, and abatement applications.
+ * Callable: generate a pre-filled Assessing PDF (residential / personal / abatement).
+ *
+ * Resolves FY from optional `date` (default now), loads templates from assets/forms/fy{YY}/,
+ * caches under generated-pdfs/{fy}/{parcelId}/{formType}.pdf, allocates abatement sequences,
+ * and returns signed view/download URLs. Frontend period gates should already restrict access;
+ * this function still validates inputs. See docs/domain/pdf-forms.md.
  */
 
 import {createCallable, createSuccessResponse, createErrorResponse} from "../lib/FunctionsClient";

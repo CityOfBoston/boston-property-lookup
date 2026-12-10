@@ -1,3 +1,10 @@
+/**
+ * Maps EGIS-derived property data onto FY-specific PDF templates.
+ *
+ * Templates live at assets/forms/fy{YY}/ where YY is the last two digits of the fiscal year
+ * (FY2026 → fy26). Each PDF has a sibling .config.yaml (field_index or bounding_box).
+ * Annual rollover: docs/domain/pdf-forms.md and docs/operations/annual-update.md.
+ */
 import * as fs from "fs";
 import * as path from "path";
 import * as yaml from "js-yaml";
@@ -6,12 +13,12 @@ import {FormFieldMapping, PdfPropertyData} from "../types";
 /**
  * Load and parse a YAML configuration file for PDF field mapping.
  *
- * @param fiscalYear The fiscal year (e.g., 26 for FY2026).
- * @param formType The form type (residential, personal, abatement_short, abatement_long).
+ * @param fiscalYear Full fiscal year number (e.g. 2026). Directory uses last two digits (`fy26`).
+ * @param formType Template basename: residential, personal, abatement_short, abatement_long.
  * @return The parsed field mapping configuration.
  */
 export const loadFieldConfig = (fiscalYear: number, formType: string): FormFieldMapping => {
-  // Extract last two digits of fiscal year for directory name
+  // FY2026 → "26" → forms/fy26/<formType>.config.yaml (must exist for that FY or generation fails)
   const fyShort = fiscalYear.toString().slice(-2);
   const configPath = path.join(__dirname, `../assets/forms/fy${fyShort}/${formType}.config.yaml`);
 
@@ -71,11 +78,8 @@ export const mapPropertyDataToFields = (propertyData: PdfPropertyData): { [key: 
 };
 
 /**
- * Get the PDF file path for a given form type and fiscal year.
- *
- * @param fiscalYear The fiscal year.
- * @param formType The form type.
- * @return The absolute path to the PDF file.
+ * Absolute path to the blank PDF template for this FY + form subtype.
+ * Same fy{YY} convention as {@link loadFieldConfig}.
  */
 export const getPdfPath = (fiscalYear: number, formType: string): string => {
   const fyShort = fiscalYear.toString().slice(-2);

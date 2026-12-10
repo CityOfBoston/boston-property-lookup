@@ -1,7 +1,17 @@
-// Utility functions for property period calculations
+/**
+ * Property tax / exemption / abatement calendar math for Boston Assessing.
+ *
+ * Fiscal year (FY) runs July 1 → June 30 and is named for the ending calendar year
+ * (e.g. Jul 1 2025 – Jun 30 2026 = FY2026). See docs/domain/fiscal-year-and-taxes.md
+ * and docs/domain/exemptions-and-abatements.md.
+ *
+ * This module owns checkpoint dates and phase machines. User-facing wording lives in
+ * periods.yaml (via periodsLanguage). When changing deadlines or phase rules, update
+ * docs/ and keep comments on each phase branch accurate.
+ */
 import { getTimepointLabel, getAbatementPhaseMessage, getExemptionPhaseMessage } from './periodsLanguage';
 
-/** Hour (24h) when monthly checkpoint deadlines end (local time). */
+/** Hour (24h) when monthly checkpoint deadlines end (local time). Assessing deadlines are 5:00 PM. */
 export const CHECKPOINT_DEADLINE_HOUR = 17;
 
 /**
@@ -128,26 +138,31 @@ export function formatDateForDisplay(date: Date, opts?: { withTime?: boolean }) 
   return date.toLocaleString('en-US', options);
 }
 
-// Utility to get the fiscal year for a given date
+/**
+ * Boston Assessing fiscal year for a calendar date.
+ * On/after July 1 → next calendar year's FY number; Jan–Jun → current calendar year's FY.
+ * Example: July 1, 2025 – June 30, 2026 → 2026.
+ */
 export function getFiscalYear(date: Date): number {
-  // Fiscal year starts July 1st of previous year, ends June 30th of current year
-  // e.g., July 1, 2025 - June 30, 2026 is FY2026
   const year = date.getFullYear();
   const month = date.getMonth(); // 0-indexed: 0=Jan, 6=July
   return month >= 6 ? year + 1 : year;
 }
 
+/**
+ * Abatement application UI phase for `date`.
+ * Returns `open` (PDF allowed), `after_deadline`, or `preliminary` (Jul→next Jan).
+ * Message strings come from periods.yaml via getAbatementPhaseMessage.
+ */
 export function getAbatementPhase(date: Date, year: number, parcelId?: string) {
-  // Get current year from date for proper phase calculation
   const currentYear = date.getFullYear();
-  
-  // Get all relevant timepoints
+
   const jan1 = NEW_APPLICATION_PERIOD_BEGINS.getDate(currentYear);
   const abatementDeadlineDay = ABATEMENT_APPLICATION_DEADLINE.getDate(currentYear);
   const abatementDeadlineEnd = getCheckpointDeadlineEnd(abatementDeadlineDay);
   const july1 = NEW_FY_PRELIMINARY_TAX_PERIOD_BEGINS.getDate(currentYear);
   const nextJan1 = NEW_APPLICATION_PERIOD_BEGINS.getDate(currentYear + 1);
-  // 1. Jan 1 (inclusive) to abatement deadline 5pm (inclusive) - Application period for NEXT fiscal year
+  // Jan 1 through abatement deadline 5pm: window to apply (typically for the upcoming FY assessment).
   if (date >= jan1 && date <= abatementDeadlineEnd) {
     return {
       phase: 'open',
