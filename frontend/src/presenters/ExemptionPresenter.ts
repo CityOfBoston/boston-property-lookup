@@ -20,6 +20,7 @@ import React from 'react';
 import { renderMarkdown, getMarkdownText } from '@utils/markdown/markdownRenderer';
 import { languageService, getStringValue } from '@services/content/LanguageService';
 import { formatDateForDisplay, EXEMPTION_APPLICATION_DEADLINE_DATE, getExemptionApplicationDeadlineEnd } from '@utils/periods';
+import { buildPdfFormHashPath } from '@utils/pdfFormLinks';
 import type { StructuredDescription } from '@utils/periodsLanguage';
 
 export interface ExemptionPresenterContext {
@@ -31,6 +32,8 @@ export interface ExemptionPresenterContext {
   parcelId: string;
   residentialGranted: boolean;
   personalGranted: boolean;
+  /** YYYY-MM-DD from DateProvider / TimeChanger — required on /form links. */
+  dateIso: string;
 }
 
 export class ExemptionPresenter {
@@ -231,7 +234,11 @@ export class ExemptionPresenter {
           React.createElement(
             'a',
             {
-              href: `#/form?parcelId=${this.context.parcelId}&formType=residential`,
+              href: buildPdfFormHashPath(
+                this.context.parcelId,
+                'residential',
+                this.context.dateIso
+              ),
               className: 'usa-link'
             },
             `Generate and download the residential exemption application for FY${this.context.fiscalYear}`
@@ -374,7 +381,11 @@ export class ExemptionPresenter {
           React.createElement(
             'a',
             {
-              href: `#/form?parcelId=${this.context.parcelId}&formType=personal`,
+              href: buildPdfFormHashPath(
+                this.context.parcelId,
+                'personal',
+                this.context.dateIso
+              ),
               className: 'usa-link'
             },
             `Generate and download the personal exemption application for FY${this.context.fiscalYear}`

@@ -18,10 +18,12 @@ import React from 'react';
 import type { PropertyTaxesSectionData } from '@src/types';
 import { usePropertyTaxCalculations } from '@hooks/usePropertyTaxCalculations';
 import { useExemptionPhases } from '@hooks/logic/useExemptionPhases';
+import { useDateContext } from '@hooks/useDateContext';
 import { ExemptionPresenter } from '@presenters/ExemptionPresenter';
 import { PropertyTaxPresenter } from '@presenters/PropertyTaxPresenter';
 import { getResidentialExemptionValue, getPersonalExemptionValue } from './useExemptionValues';
 import { getTaxRates, formatTaxRate } from '@utils/fiscalData';
+import { toDateQueryParam } from '@utils/pdfFormLinks';
 
 export interface PropertyTaxContent {
   taxRateCards: Array<{
@@ -55,6 +57,8 @@ export interface PropertyTaxContent {
  */
 export function usePropertyTaxesContent(props: PropertyTaxesSectionData): PropertyTaxContent {
   const calculations = usePropertyTaxCalculations(props);
+  const { date } = useDateContext();
+  const dateIso = toDateQueryParam(date);
   const {
     fiscalYear,
     displayFY,
@@ -89,6 +93,7 @@ export function usePropertyTaxesContent(props: PropertyTaxesSectionData): Proper
     parcelId: props.parcelId,
     residentialGranted,
     personalGranted,
+    dateIso,
   });
 
   const taxPresenter = new PropertyTaxPresenter({
@@ -100,6 +105,7 @@ export function usePropertyTaxesContent(props: PropertyTaxesSectionData): Proper
     residentialExemptionPhase,
     personalGranted,
     personalExemptionPhase,
+    dateIso,
   });
 
   // Get tax rates for the display fiscal year

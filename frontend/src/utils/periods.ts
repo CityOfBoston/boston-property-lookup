@@ -10,6 +10,7 @@
  * docs/ and keep comments on each phase branch accurate.
  */
 import { getTimepointLabel, getAbatementPhaseMessage, getExemptionPhaseMessage } from './periodsLanguage';
+import { toDateQueryParam } from './pdfFormLinks';
 
 /** Hour (24h) when monthly checkpoint deadlines end (local time). Assessing deadlines are 5:00 PM. */
 export const CHECKPOINT_DEADLINE_HOUR = 17;
@@ -170,7 +171,9 @@ export function getAbatementPhase(date: Date, year: number, parcelId?: string) {
         next_year: year + 1,
         deadline_date: formatDateForDisplay(abatementDeadlineEnd, { withTime: true }),
         current_year: year,
-        parcel_id: parcelId
+        parcel_id: parcelId,
+        // Keep TimeChanger day on /form (DateProvider resets when `date` is missing).
+        date: toDateQueryParam(date),
       }, parcelId),
       deadline: abatementDeadlineDay
     };

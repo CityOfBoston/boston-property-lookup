@@ -10,9 +10,10 @@ Last reviewed: **2026-12-10** (FY2027 Q1 / preliminary period).
 
 ### 1. FY2027 PDF form templates
 
-- [ ] Add `functions/src/assets/forms/fy27/` with residential, personal, abatement_short, abatement_long PDFs + `.config.yaml` files (copy/adjust from `fy26/`).
-- [ ] Run `yarn test:pdf` for each form type; deploy **functions**.
-- **Why it matters now:** Calendar “today” already resolves to FY2027, so generation looks for `fy27/` once residents hit the January application window. Until then templates can wait, but this is the main remaining product blocker for PDF download.
+- [x] Add `functions/src/assets/forms/fy27/` PDFs (from Assessing zip) + copied `.config.yaml` from `fy26/`.
+- [ ] Visually QA with `yarn test:pdf` — **residential** AcroForm order changed (new “Applicant Signature” field); confirm `field_index` values still map correctly. Personal/abatement field lists look identical to fy26 at first check.
+- [ ] Deploy **functions** once configs look good.
+- **Why it matters now:** Calendar “today” already resolves to FY2027, so generation looks for `fy27/` once residents hit the January application window.
 
 See [domain/pdf-forms.md](../domain/pdf-forms.md), [annual-update.md](./annual-update.md).
 
@@ -63,6 +64,7 @@ See [environments.md](./environments.md).
 - [x] Regenerated **dev** parcel/address pairings after discovering truncated Aug 2026 objects were “newest” (~7k records vs ~185k).
 - [x] Set FY2027 tax rates to **13.13** residential / **28.00** commercial in `fiscalData.yaml`.
 - [x] Parked FY2027 owner disclaimer + tax-rate PDF + EGIS + PDF-template follow-ups in this file.
+- [x] Preserve TimeChanger `date` on `/form` links (`pdfFormLinks.ts` + presenters / abatement YAML) so filing preview works from details.
 
 ---
 

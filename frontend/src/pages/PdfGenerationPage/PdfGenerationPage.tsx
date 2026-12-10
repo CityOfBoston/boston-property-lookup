@@ -6,15 +6,18 @@ import PdfReviewer from '@components/PdfReviewer';
 import { LoadingIndicator } from '@components/LoadingIndicator';
 import { usePdfGeneration } from '@hooks/usePdfGeneration';
 import { usePropertyDetails } from '@hooks/usePropertyDetails';
-import { useEffectiveNow } from '@hooks/useDateContext';
+import { useDateContext, useEffectiveNow } from '@hooks/useDateContext';
 import { isAbatementPdfFormAvailable, isExemptionPdfFormAvailable } from '@utils/periods';
+import { buildPropertyDetailsPath, toDateQueryParam } from '@utils/pdfFormLinks';
 import type { PdfFormType } from '@src/types';
 import styles from './PdfGenerationPage.module.scss';
 
 export default function PdfGenerationPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { date } = useDateContext();
   const effectiveNow = useEffectiveNow();
+  const dateIso = toDateQueryParam(date);
 
   const parcelId = searchParams.get('parcelId');
   const formType = searchParams.get('formType') as PdfFormType | null;
@@ -33,6 +36,10 @@ export default function PdfGenerationPage() {
     }
     return false;
   }, [formType, effectiveNow, calendarYear, abatementYear]);
+
+  const detailsPath = parcelId
+    ? buildPropertyDetailsPath(parcelId, dateIso)
+    : '/';
 
   console.log('[PdfGenerationPage] Loaded with parcelId:', parcelId, 'formType:', formType);
 
@@ -54,13 +61,13 @@ export default function PdfGenerationPage() {
     fetchPropertyDetails,
   } = usePropertyDetails();
 
-  // Fetch property details when parcelId is available
+  // Fetch property details when parcelId is available (date keeps EGIS FY aligned with TimeChanger)
   useEffect(() => {
     if (parcelId) {
-      console.log('[PdfGenerationPage] Fetching property details for parcelId:', parcelId);
-      fetchPropertyDetails(parcelId);
+      console.log('[PdfGenerationPage] Fetching property details for parcelId:', parcelId, 'date:', dateIso);
+      fetchPropertyDetails(parcelId, dateIso);
     }
-  }, [parcelId, fetchPropertyDetails]);
+  }, [parcelId, dateIso, fetchPropertyDetails]);
 
   console.log('[PdfGenerationPage] Property details:', propertyDetails ? 'loaded' : 'loading', 'error:', propertyError?.message);
 
@@ -74,6 +81,8 @@ export default function PdfGenerationPage() {
   } = usePdfGeneration({
     parcelId: parcelId || '',
     formType: formType || 'residential',
+    // Simulated calendar day for backend FY/template selection (TimeChanger).
+    date: dateIso,
   });
 
   console.log('[PdfGenerationPage] PDF state - isGenerating:', isGenerating, 'pdfUrl:', pdfUrl, 'error:', pdfError?.message);
@@ -97,7 +106,7 @@ export default function PdfGenerationPage() {
             <button
               type="button"
               className={styles.backButton}
-              onClick={() => navigate(`/details?parcelId=${parcelId}`)}
+              onClick={() => navigate(detailsPath)}
             >
               Back to property details
             </button>
@@ -161,7 +170,7 @@ export default function PdfGenerationPage() {
               pdfUrl={pdfUrl}
               pdfDownloadUrl={pdfDownloadUrl}
               fileName={`${formType}-form-${parcelId}.pdf`}
-              onBack={() => navigate(`/details?parcelId=${parcelId}`)}
+              onBack={() => navigate(detailsPath)}
               backLabel="Back to Property Details"
             />
           </div>

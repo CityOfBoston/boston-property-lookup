@@ -21,6 +21,7 @@ import React from 'react';
 import { getMarkdownText } from '@utils/markdown/markdownRenderer';
 import { languageService, getStringValue, getUrlValue } from '@services/content/LanguageService';
 import { formatDateForDisplay, EXEMPTION_APPLICATION_DEADLINE_DATE } from '@utils/periods';
+import { buildPdfFormHashPath } from '@utils/pdfFormLinks';
 
 export interface PropertyTaxPresenterContext {
   fiscalYear: number;
@@ -31,6 +32,8 @@ export interface PropertyTaxPresenterContext {
   residentialExemptionPhase: { phase: string };
   personalGranted: boolean;
   personalExemptionPhase: { phase: string };
+  /** YYYY-MM-DD from DateProvider / TimeChanger — required on /form links. */
+  dateIso: string;
 }
 
 export class PropertyTaxPresenter {
@@ -97,12 +100,11 @@ export class PropertyTaxPresenter {
         this.context.residentialGranted 
           ? languageService.getPropertyTaxMessage('residential_exemption_granted')
           : languageService.getPropertyTaxMessage('residential_exemption_not_granted', {
-              residential_exemption_url: getUrlValue(
-                languageService.getPropertyTaxMessage('residential_exemption_url', { 
-                  current_fy: this.context.fiscalYear, 
-                  parcel_id: this.context.parcelId 
-                })
-              )
+              residential_exemption_url: buildPdfFormHashPath(
+                this.context.parcelId,
+                'residential',
+                this.context.dateIso
+              ),
             })
       );
     }
@@ -147,12 +149,11 @@ export class PropertyTaxPresenter {
         this.context.personalGranted 
           ? languageService.getPropertyTaxMessage('personal_exemption_open_granted')
           : languageService.getPropertyTaxMessage('personal_exemption_open_not_granted', {
-              personal_exemption_url: getUrlValue(
-                languageService.getPropertyTaxMessage('personal_exemption_url', { 
-                  current_fy: this.context.fiscalYear, 
-                  parcel_id: this.context.parcelId 
-                })
-              )
+              personal_exemption_url: buildPdfFormHashPath(
+                this.context.parcelId,
+                'personal',
+                this.context.dateIso
+              ),
             })
       );
     }

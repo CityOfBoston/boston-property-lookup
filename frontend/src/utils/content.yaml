@@ -298,8 +298,8 @@ components:
   AbatementsSection:
     title: "@shared.labels.abatements"
     description: {
-      text: "An abatement is a reduction in the assessed value of a property. An abatement is granted when the property is determined to be:\n- over-valued\n- improperly classified, or\n- disproportionately assessed.\n\nLearn more about [tax exemptions and abatements](https://www.boston.gov/departments/assessing/tax-exemptions-and-abatements).\n\nThe deadline for filing an abatement application is **{deadline_date}**.\n\n[Download Property Tax Abatements Application (PDF)](#/form?parcelId={parcel_id}&formType=abatement)",
-      url: "#/form?parcelId={parcel_id}&formType=abatement"
+      text: "An abatement is a reduction in the assessed value of a property. An abatement is granted when the property is determined to be:\n- over-valued\n- improperly classified, or\n- disproportionately assessed.\n\nLearn more about [tax exemptions and abatements](https://www.boston.gov/departments/assessing/tax-exemptions-and-abatements).\n\nThe deadline for filing an abatement application is **{deadline_date}**.\n\n[Download Property Tax Abatements Application (PDF)](#/form?parcelId={parcel_id}&formType=abatement&date={date})",
+      url: "#/form?parcelId={parcel_id}&formType=abatement&date={date}"
     }
 
   # Approved Permits Section

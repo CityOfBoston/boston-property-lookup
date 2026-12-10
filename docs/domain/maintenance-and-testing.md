@@ -44,6 +44,7 @@ VITE_ENABLE_TIME_CHANGER=true
 - Tax rates and owner disclaimer flip correctly across FY and Q1/Q3 ([fiscal-year-and-taxes.md](./fiscal-year-and-taxes.md))  
 - Exemption / abatement messages and PDF CTAs appear only in `open` phases  
 - Preliminary vs actual tax messaging after July 1 vs January 1  
+- PDF download links from details include `date=YYYY-MM-DD` so `/form` keeps the simulated day (`buildPdfFormHashPath` in `frontend/src/utils/pdfFormLinks.ts`). Without that, DateProvider resets to real today and shows “Application not available.”  
 
 Disable the flag in production builds unless you intentionally want the control live.
 
