@@ -1,8 +1,15 @@
 # EGIS data (Assessing Online MapServer)
 
-EGIS is Boston’s Enterprise GIS. This app does not store the City’s property database; Cloud Functions **read** the Assessing Online Data MapServer and shape the results for the SPA.
+EGIS is Boston’s Enterprise GIS. This app does not store the City’s property database; Cloud Functions **read** the Assessing `properties_boston_gov` MapServer and shape the results for the SPA.
 
-Base URL comes from env `EGIS_API_URL` (ArcGIS REST `.../Assessing_Online_data/MapServer`).
+Base URL comes from env `EGIS_API_URL` (ArcGIS REST MapServer). Deployed / local values:
+
+| Environment | Host / service |
+|-------------|----------------|
+| **Prod** | `https://gisportal.boston.gov/arcgis/rest/services/Assessing/properties_boston_gov/MapServer` |
+| **Dev / test** | `https://testgisportal.boston.gov/arcgis/rest/services/Assessing/properties_boston_gov/MapServer` |
+
+Set via GitHub secrets `PROD_FUNCTIONS_ENV` / `DEV_FUNCTIONS_ENV` (and local `functions/.env`). Layer `/query` and static map `/export` both use that MapServer base.
 
 Client implementation: `functions/src/lib/EGISClient.ts` (large file; header comments document temporal field patterns — keep those comments accurate when editing).
 

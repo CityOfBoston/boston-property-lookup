@@ -45,7 +45,7 @@ Local: `functions/.env`. CI: `DEV_FUNCTIONS_ENV` / `PROD_FUNCTIONS_ENV` style se
 | Parcel/address pairings | `PARCEL_ID_ADDRESS_PAIRINGS_CACHE_BUCKET` (dedicated) |
 | Static maps, generated PDFs, feedback CSV | Project **default** Firebase Storage bucket (`admin.storage().bucket()`, no env name) |
 
-That matches objects already in cloud. Deploy may still set unused `STATIC_PROPERTY_MAP_IMAGES_BUCKET`; safe to ignore until cleaned from secrets. Optional leftover note: [active-todos.md](./active-todos.md).
+That matches objects already in cloud.
 
 ## GitHub Actions secrets (expected set)
 

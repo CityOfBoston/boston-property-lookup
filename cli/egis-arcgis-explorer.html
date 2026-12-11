@@ -176,7 +176,7 @@
     </div>
     <p class="hint" style="margin:0.6rem 0 0;">Fiscal year/quarter follows <code>getFiscalYearAndQuarter</code>: before July 1 → current calendar year + Q3; on/after July 1 → next calendar year + Q1.</p>
     <div class="banner" id="corsNote">
-      CORS: responses load in-page only if <code>gisportal.boston.gov</code> allows this origin (often <code>file://</code> is blocked; open via a static server or use curl from the page).
+      CORS: responses load in-page only if <code>gisportal.boston.gov</code> / <code>testgisportal.boston.gov</code> allows this origin (often <code>file://</code> is blocked; open via a static server or use curl from the page).
     </div>
     <p class="status" id="globalStatus" aria-live="polite"></p>
     <div id="results"></div>
@@ -184,7 +184,7 @@
 
   <script>
     const BASE = {
-      dev: "https://gisportal.boston.gov/arcgis/rest/services/Assessing/properties_boston_gov_test/MapServer",
+      dev: "https://testgisportal.boston.gov/arcgis/rest/services/Assessing/properties_boston_gov/MapServer",
       prod: "https://gisportal.boston.gov/arcgis/rest/services/Assessing/properties_boston_gov/MapServer"
     };
 

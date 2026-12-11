@@ -10,15 +10,9 @@ const gzip = promisify(zlib.gzip);
  * - Pairings gzip files → dedicated bucket from `PARCEL_ID_ADDRESS_PAIRINGS_CACHE_BUCKET`
  *   (`property-address-pairings-cache` / `-prod`).
  * - Static maps, generated PDFs, and feedback CSV exports → the project's **default**
- *   Firebase Storage bucket (`*.firebasestorage.app`). That is where objects already live;
- *   previously the code read unset `STATIC_MAP_IMAGE_CACHE_BUCKET` / `PDF_CACHE_BUCKET` /
- *   `FEEDBACK_EXPORT_BUCKET` and Admin fell through to this same default.
+ *   Firebase Storage bucket (`*.firebasestorage.app`). That is where objects already live.
  *
- * Deploy may still define unused `STATIC_PROPERTY_MAP_IMAGES_BUCKET` (empty dedicated map
- * buckets). This module does not read it. Do not point maps/PDFs at those buckets without
- * a deliberate data migration.
- *
- * See docs/operations/environments.md and docs/operations/active-todos.md.
+ * See docs/operations/environments.md.
  */
 const parcelIdAddressPairingsCacheBucket = admin.storage().bucket(
   process.env.PARCEL_ID_ADDRESS_PAIRINGS_CACHE_BUCKET!
