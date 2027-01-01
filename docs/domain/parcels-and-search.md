@@ -50,8 +50,8 @@ Otherwise the client downloads again. Forcing a schema bump (`DB_VERSION`) wipes
 
 ### How the index is refreshed
 
-- **Automatic**: scheduler `runYearlyParcelIdAddressPairingsUpdate` at midnight January 1 (America/New_York)  
-- **Manual**: HTTPS `generateAndStoreParcelIdAddressPairings` or `cli/generate_and_store_pairings.sh`  
+- **Automatic**: scheduler `runYearlyParcelIdAddressPairingsUpdate` at midnight January 1 (America/New_York). It runs the Layer 13 rebuild in-process and does not send the internal HTTPS token.  
+- **Manual**: HTTPS `generateAndStoreParcelIdAddressPairings` (Bearer `EXTERNAL_API_TOKEN` from Secret Manager) or `cli/generate_and_store_pairings.sh`  
 
 Ops detail: [operations/pairings-refresh.md](../operations/pairings-refresh.md).
 

@@ -2,7 +2,7 @@
 
 Living checklist of work that is **known and deferred** (or in progress) for the current seasonal update. Update this file when items land or new gaps appear. Not a substitute for [annual-update.md](./annual-update.md); this is the short “what’s still open right now” board.
 
-Last reviewed: **2026-12-11** (FY2027 Q1 / preliminary period).
+Last reviewed: **2027-01-01** (FY2027 Q3 / actual tax period).
 
 ---
 
@@ -19,14 +19,15 @@ See [domain/pdf-forms.md](../domain/pdf-forms.md), [annual-update.md](./annual-u
 
 ### 2. Owner disclaimer dates (FY2027)
 
-- [ ] Replace temporary FY2027 `ownerDisclaimerDates` in `frontend/src/utils/fiscalData.yaml` when Assessing provides official cutoffs.
-- **Current state:** FY2027 `q1` / `q3` intentionally copy **FY2026** values (`April 25, 2025` / `November 21, 2025`) as placeholders. Tax rates for FY2027 are already updated to **13.13 / 28.00**.
+- [x] Set FY2027 `q3` owner disclaimer to **November 21, 2026** (shown January 1–June 30, 2027).
+- [ ] FY2027 `q1` is still the FY2026 placeholder `April 25, 2025` until Assessing provides the July–December cutoff.
+- **Current state:** Tax rates for FY2027 are **13.13 / 28.00**. Q3 disclaimer is live in YAML; frontend still needs deploy for residents to see it.
 
 ### 3. Tax-rate history PDF
 
-- [ ] Obtain FY2027 tax-rate history PDF from Assessing.
-- [ ] Add under `frontend/public/` (e.g. `FY27-tax-rates.pdf`) and point `periods.property_taxes.tax_rate_history_url` at it.
-- **Current state:** Still serving `/FY26-tax-rates.pdf`. Commented in `periods.yaml`.
+- [x] Add `frontend/public/FY27-tax-rates.pdf` using the FY26 one-page layout. Updated figures: residential **$13.13**, commercial **$28.00**, exemption value **$356,081**, exemption amount **$4,675.34**.
+- [x] Point `periods.property_taxes.tax_rate_history_url` at `/FY27-tax-rates.pdf`.
+- **Current state:** File and YAML are in the repo; Hosting still serves the previous build until frontend deploy.
 - [ ] Optional cleanup: `periods.buttons.tax_rate_history_url` still points at an old FY24 boston.gov PDF (not the primary UI path). Align or remove when touching this area.
 
 ### 4. EGIS URL cutover — docs done; redeploy if secrets just updated
@@ -38,10 +39,14 @@ See [domain/pdf-forms.md](../domain/pdf-forms.md), [annual-update.md](./annual-u
 
 See [environments.md](./environments.md).
 
-### 5. Prod pairings — rely on Jan 1 scheduler
+### 5. Prod pairings — Jan 1 scheduler failed; rebuild + code fix
 
-- [ ] After **2027-01-01**, verify prod pairings object is newer than `2026-07-15` and record count ≈ EGIS Layer 13 for the then-current FY/quarter.
-- **Current decision:** No mid-quarter manual regen. July 15 index already matches FY2027 Q1 EGIS count (~185,542). Next quarter starts at New Year; scheduled `runYearlyParcelIdAddressPairingsUpdate` should refresh. Manual CLI only if that job fails.
+- [x] Confirmed **2027-01-01** scheduler run logged `Unauthorized API key` and left prod on `parcel-id-address-pairings-2026-07-15T13-39-48-520Z.json.gz`.
+- [x] Cause: scheduler mocked HTTPS with empty headers. Secret Manager `EXTERNAL_API_TOKEN` is present in prod and dev; GitHub deploy secrets are unrelated.
+- [x] Manual **prod** pairings regen for FY2027 Q3: `parcel-id-address-pairings-2027-01-01T08-57-45-556Z.json.gz`, **185,519** records (matches EGIS Layer 13).
+- [ ] Manual **dev** pairings regen when `testgisportal` is reachable (Layer 13 returned 503 on 2027-01-01).
+- [ ] Deploy functions so the scheduler calls the pairings helper in-process, with `1800s` / `1GiB`, and fails the run on error.
+- **Current state:** Prod search index is the 2027-01-01 Q3 file. Pairings cached in 2026 should refetch because IndexedDB freshness requires the same calendar year. Dev still has the 2026-12-10 index until test EGIS is back and pairings are regenerated. Scheduler code is fixed in the repo and still needs a functions deploy.
 
 See [pairings-refresh.md](./pairings-refresh.md).
 

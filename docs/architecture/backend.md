@@ -45,7 +45,7 @@ Used for interactive SPA flows: property details, summaries, master overview, pa
 
 | Function | Schedule |
 |----------|----------|
-| `runYearlyParcelIdAddressPairingsUpdate` | `0 0 1 1 *` America/New_York (midnight Jan 1) |
+| `runYearlyParcelIdAddressPairingsUpdate` | `0 0 1 1 *` America/New_York (midnight Jan 1). Rebuilds pairings in-process; does not HTTP-call the token-protected endpoint. |
 
 ## Fiscal year on the backend
 

@@ -17,7 +17,13 @@ Scheduler function `runYearlyParcelIdAddressPairingsUpdate`:
 
 - Cron: `0 0 1 1 *` (midnight January 1)  
 - Timezone: `America/New_York`  
-- Invokes the same generation logic as the HTTPS endpoint  
+- Runs the same Layer 13 → gzip helper as the HTTPS endpoint, **in-process**  
+- Does **not** call the HTTPS URL and does **not** send `EXTERNAL_API_TOKEN`  
+- Timeout / memory: `1800s` (scheduled-function max) and `1GiB`, because a citywide rebuild takes minutes
+
+If the helper throws, the scheduled run fails. A 401 on the HTTPS endpoint is unrelated to the cron job after this design.
+
+The 2027-01-01 prod run failed because the old scheduler mocked an HTTP request with empty headers. After auth was hardened to stop on 401, that mock never rebuilt the index. Recover with the CLI below; do not rotate secrets for that failure.
 
 ## Manual path (CLI)
 
@@ -27,19 +33,23 @@ cd cli
 ./generate_and_store_pairings.sh
 ```
 
-The script prompts for **dev** vs **prd**, then POSTs to `generateAndStoreParcelIdAddressPairings` with a Bearer token.
+The script prompts for **dev** vs **prd**, then POSTs to `generateAndStoreParcelIdAddressPairings` with `Authorization: Bearer <token>`.
+
+The token must match GCP Secret Manager secret `EXTERNAL_API_TOKEN` in that Firebase project. GitHub Actions secrets (`PROD_FUNCTIONS_ENV`, etc.) are for deploy-time env files; they are not what this HTTPS check reads at runtime.
 
 Optional override: `GENERATE_PAIRINGS_URL` for emulators or custom endpoints.
 
 Full CLI setup: [cli.md](./cli.md).
 
-## What the function does
+## What the HTTPS function does
 
-1. Authenticate (internal token)  
+1. Authenticate (`Authorization: Bearer` vs Secret Manager `EXTERNAL_API_TOKEN`)  
 2. Query EGIS Layer 13 for current FY/quarter parcel/address rows  
 3. Build pairings JSON  
 4. Gzip compress  
 5. Store timestamped object in the pairings Cloud Storage bucket  
+
+The January 1 scheduler skips step 1 and starts at the Layer 13 fetch.
 
 ## Client pickup
 

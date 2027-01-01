@@ -88,7 +88,7 @@ After EGIS reflects the new year / quarter data residents should search:
 
 - [ ] Run pairings generation against **dev**, verify search  
 - [ ] Run against **prod** when ready (`cli/generate_and_store_pairings.sh` or wait for / trigger the HTTPS function)  
-- [ ] Remember: scheduled job runs **January 1** automatically; mid-cycle EGIS publishes still need a **manual** refresh  
+- [ ] Remember: scheduled job runs **January 1** automatically (in-process rebuild). If that run fails, regenerate with the CLI. Mid-cycle EGIS publishes still need a **manual** refresh  
 
 See [pairings-refresh.md](./pairings-refresh.md).
 

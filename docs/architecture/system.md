@@ -57,7 +57,7 @@ Details: [domain/pdf-forms.md](../domain/pdf-forms.md).
 
 ### Pairings refresh (ops)
 
-1. Scheduler `runYearlyParcelIdAddressPairingsUpdate` (Jan 1) or CLI / HTTPS `generateAndStoreParcelIdAddressPairings`.  
+1. Scheduler `runYearlyParcelIdAddressPairingsUpdate` (Jan 1, in-process) or CLI / HTTPS `generateAndStoreParcelIdAddressPairings` (Bearer `EXTERNAL_API_TOKEN`).  
 2. Pulls Layer 13 addresses for current FY/quarter from EGIS.  
 3. Writes timestamped `.json.gz` to the pairings bucket.  
 4. Clients pick up the new file within their IndexedDB TTL (or after a forced cache bump).

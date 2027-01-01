@@ -32,7 +32,7 @@ Uses **current** date for FY (no date override). Compare with callable `generate
 
 | Export | Source | Schedule |
 |--------|--------|----------|
-| `runYearlyParcelIdAddressPairingsUpdate` | `scheduler/RunYearlyParcelIdAddressPairingsUpdate.ts` | `0 0 1 1 *` America/New_York |
+| `runYearlyParcelIdAddressPairingsUpdate` | `scheduler/RunYearlyParcelIdAddressPairingsUpdate.ts` | `0 0 1 1 *` America/New_York. In-process Layer 13 rebuild; HTTPS pairings generate stays Bearer-protected for CLI. |
 
 ## Shared libraries (`functions/src/lib/`)
 

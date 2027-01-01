@@ -31,16 +31,15 @@
 fiscalYears:
   # FY2027
   # Tax rates: Council-approved FY2027 figures (residential $13.13 / commercial $28.00 per $1,000).
-  # Owner disclaimer dates: TEMPORARY — copied from FY2026 until Assessing provides FY2027 cutoffs.
-  # TODO: replace q1/q3 disclaimer dates when official FY2027 owner-update dates are available.
-  # Tracked in docs/operations/active-todos.md
+  # Q3 owner disclaimer: Assessing cutoff November 21, 2026 (shown January 1–June 30, 2027).
+  # Q1 date is still the FY2026 placeholder until Assessing provides the July–December cutoff.
   2027:
     taxRates:
       residential: 13.13
       commercial: 28.00
     ownerDisclaimerDates:
       q1: "April 25, 2025"    # TEMP: FY2026 q1 placeholder — Used July 1, 2026 - December 31, 2026
-      q3: "November 21, 2025"  # TEMP: FY2026 q3 placeholder — Used January 1, 2027 - June 30, 2027
+      q3: "November 21, 2026"  # Used January 1, 2027 - June 30, 2027
 
   # FY2026
   2026:

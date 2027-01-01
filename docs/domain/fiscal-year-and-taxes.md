@@ -80,7 +80,7 @@ Approximate anchors (exact weekday sliding uses “first weekday on/after” hel
 
 ## Tax rate history PDF
 
-`periods.yaml` includes a `tax_rate_history_url` (historically something like `/FY26-tax-rates.pdf`). That static file is served from frontend public/hosting assets. When Assessor publishes a new FY sheet, replace the file **and** update the URL in YAML. This is easy to miss — it is on the [annual update checklist](../operations/annual-update.md).
+`periods.yaml` includes a `tax_rate_history_url` (for example `/FY27-tax-rates.pdf`). That static file is served from frontend public/hosting assets. The FY27 sheet keeps the FY26 one-page layout and updates the year plus four figures: residential rate, commercial rate, residential-exemption value, and residential-exemption amount. When a new FY sheet is ready, replace the file **and** update the URL in YAML. This is easy to miss — it is on the [annual update checklist](../operations/annual-update.md).
 
 ## How UI assembles tax messaging (repeat)
 

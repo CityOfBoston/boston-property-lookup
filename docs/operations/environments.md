@@ -31,7 +31,7 @@ Typical concerns (names may vary slightly — check `functions/.env.example` if 
 |---------|----------|
 | EGIS | `EGIS_API_URL` |
 | Buckets | pairings, PDF cache, map images, feedback export |
-| Auth for internal HTTPS | `EXTERNAL_API_TOKEN` (or equivalent verified by `FunctionsClient`) |
+| Auth for internal HTTPS | Runtime check reads GCP Secret Manager `EXTERNAL_API_TOKEN`. CLI copies live in `cli/.env` as `DEV_EXTERNAL_API_TOKEN` / `PRD_EXTERNAL_API_TOKEN`. GitHub Actions secrets do not store this token. |
 | Firebase project linkage | set by deploy / runtime |
 
 Local: `functions/.env`. CI: `DEV_FUNCTIONS_ENV` / `PROD_FUNCTIONS_ENV` style secrets.

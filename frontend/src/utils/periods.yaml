@@ -117,9 +117,8 @@ periods:
     
     # URLs and links
     how_we_tax_url: "https://www.boston.gov/departments/assessing/how-we-tax-your-property"
-    # TODO: replace with FY27 tax-rate history PDF once Assessing publishes it
-    # (also add/replace frontend/public/FY27-tax-rates.pdf). Tracked in docs/operations/active-todos.md
-    tax_rate_history_url: "/FY26-tax-rates.pdf"
+    # FY2027 one-page tax-rate sheet (same layout as FY26; rates/exemption/value updated).
+    tax_rate_history_url: "/FY27-tax-rates.pdf"
     # Prefer buildPdfFormHashPath in presenters; kept for any leftover YAML consumers.
     residential_exemption_url: "#/form?parcelId={parcel_id}&formType=residential&date={date}"
     personal_exemption_url: "#/form?parcelId={parcel_id}&formType=personal&date={date}"

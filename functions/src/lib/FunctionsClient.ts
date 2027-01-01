@@ -254,9 +254,14 @@ const validateIpAddress = async (request: Request, res: Response): Promise<boole
 };
 
 /**
- * Given a firebase cloud function request, it will check the provided
- * API key and determine if it is valid by fetching the API key from
- * GCP Secret Manager.`
+ * Check the Bearer token on an internal/private HTTPS call.
+ *
+ * The expected value is GCP Secret Manager `EXTERNAL_API_TOKEN` for this
+ * project — not a GitHub Actions secret and not an EGIS key. CLI scripts send
+ * the matching `DEV_EXTERNAL_API_TOKEN` / `PRD_EXTERNAL_API_TOKEN`. A missing
+ * or mismatched header is 401 "Unauthorized API key". If Secret Manager itself
+ * cannot be read, this throws and createHttp returns 500.
+ *
  * @param {Request} request - The request object.
  * @param {Response} res - The response object.
  * @return {Promise<boolean>} false if denied (response already sent).
