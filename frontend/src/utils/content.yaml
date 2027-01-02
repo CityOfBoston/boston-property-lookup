@@ -58,6 +58,10 @@ shared:
     notFound: "Not found"
     propertyNotFound: "Property Not Found"
     noPropertyId: "No property ID was provided. Please try searching for a property."
+    propertyLoadFailed: "Unable to load this property"
+    propertyLoadFailedDescription: "We could not load the property details right now. You can go back to search or return home and try again."
+    backToSearch: "Back to search"
+    backToHome: "Back to home"
     futureDataNotAvailable: "Property Data Not Yet Available"
     futureDataDescription: "Property assessment information for Fiscal Year {fiscalYear} has not been published yet. Please select an earlier date to view available property details."
 
@@ -510,6 +514,10 @@ pages:
     error:
       title: "@shared.errors.propertyNotFound"
       description: "@shared.errors.noPropertyId"
+      loadFailedTitle: "@shared.errors.propertyLoadFailed"
+      loadFailedDescription: "@shared.errors.propertyLoadFailedDescription"
+      backToSearch: "@shared.errors.backToSearch"
+      backToHome: "@shared.errors.backToHome"
     loading:
       message: "@shared.loading.propertyDetails"
     sections:

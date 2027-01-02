@@ -29,6 +29,35 @@
   }
 }
 
+.errorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+.errorButton,
+.errorButtonSecondary {
+  min-width: 10rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 4px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.errorButton {
+  border: 1px solid #0071BC;
+  background: #0071BC;
+  color: #fff;
+}
+
+.errorButtonSecondary {
+  border: 1px solid #0071BC;
+  background: #fff;
+  color: #0071BC;
+}
+
 .loadingContainer {
   display: flex;
   flex-direction: column;

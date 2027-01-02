@@ -68,6 +68,8 @@ Signed URLs expire (on the order of an hour); the PNG object itself remains cach
 ## Failure modes maintainers see
 
 - EGIS down or slow → function timeouts / empty search after pairings refresh  
+- gisportal returns **HTTP 403** HTML when `User-Agent` is missing or empty. EGIS calls from Cloud Functions must send `cob-assessing-properties/1.0 (assessing@boston.gov; property lookup)`.  
+- Details Layer 13 failure used to be swallowed and shown as “Address not available” / `$0`. That is now a load error. Missing optional layers (sales, map, some attributes) still render the page.  
 - New FY published in EGIS but pairings not regenerated → search misses new addresses  
 - Layer schema changes → parsing breaks; fix in `EGISClient.ts` and update this doc + inline comments  
 

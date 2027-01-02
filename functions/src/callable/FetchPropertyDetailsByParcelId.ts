@@ -63,7 +63,15 @@ export const fetchPropertyDetailsByParcelId = createCallable(async (data: { parc
   console.log(`[FetchPropertyDetailsByParcelId] Input validation passed. Fetching details for parcelId: ${data.parcelId}`);
 
   // Fetch property details and geometry using EGISClient (single call)
-  const propertyDetailsWithGeometry = await fetchPropertyDetailsByParcelIdHelper(data.parcelId, fiscalYearAndQuarter);
+  let propertyDetailsWithGeometry;
+  try {
+    propertyDetailsWithGeometry = await fetchPropertyDetailsByParcelIdHelper(data.parcelId, fiscalYearAndQuarter);
+  } catch (error) {
+    // Layer 13 failure is a hard load error. Optional EGIS layers may still be
+    // missing on a successful payload; the SPA renders those as N/A.
+    console.error(`[FetchPropertyDetailsByParcelId] EGIS details fetch failed for parcelId: ${data.parcelId}`, error);
+    return createErrorResponse("Unable to load property details", null);
+  }
 
   const {geometry, ...propertyDetails} = propertyDetailsWithGeometry;
 

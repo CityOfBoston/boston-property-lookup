@@ -36,6 +36,25 @@ import {PropertyDetailsData, PropertyDetails} from "../types";
 const baseUrl = process.env.EGIS_API_URL;
 const geomertricDataLayerUrl = `${baseUrl}/0`;
 
+// gisportal / Imperva reject a missing User-Agent and Node's default "node".
+// City convention: cob-<app>/<version> (<contact>; <purpose>).
+const EGIS_USER_AGENT = "cob-assessing-properties/1.0 (assessing@boston.gov; property lookup)";
+const EGIS_FETCH_TIMEOUT_MS = 15000;
+
+/**
+ * Fetch an EGIS URL with an explicit User-Agent and timeout.
+ * Used for MapServer query and export calls only.
+ *
+ * @param url Fully qualified EGIS URL.
+ * @return Fetch response.
+ */
+async function egisFetch(url: string): Promise<Response> {
+  return fetch(url, {
+    headers: {"User-Agent": EGIS_USER_AGENT},
+    signal: AbortSignal.timeout(EGIS_FETCH_TIMEOUT_MS),
+  });
+}
+
 /**
  * TEMPORAL FIELD PATTERNS BY LAYER:
  * 
@@ -254,7 +273,7 @@ const fetchEGISData = async (url: string, query: string): Promise<ArcGISFeature[
       // Retry logic for failed requests
       while (retryCount < maxRetries) {
         try {
-          response = await fetch(fullUrl);
+          response = await egisFetch(fullUrl);
           if (response.ok) {
             data = await response.json() as EGISQueryResponse;
             // ArcGIS often returns HTTP 200 with `{ error: ... }` and no features.
@@ -267,6 +286,8 @@ const fetchEGISData = async (url: string, query: string): Promise<ArcGISFeature[
             }
             break;
           }
+          // 403 HTML from gisportal is the usual failure when the request is blocked.
+          console.error(`[EGISClient] EGIS HTTP ${response.status} for ${fullUrl}`);
           retryCount++;
           await new Promise((resolve) => setTimeout(resolve, 1000 * retryCount)); // Exponential backoff
         } catch (error) {
@@ -1266,7 +1287,7 @@ export const fetchPropertyDetailsByParcelIdHelper = async (
   let salesDataFeatures: ArcGISFeature[] = [];
   try {
     // Layer 11 may not support pagination, so fetch directly
-    const response = await fetch(`${salesDataLayerUrl}/query${salesDataQuery}`);
+    const response = await egisFetch(`${salesDataLayerUrl}/query${salesDataQuery}`);
     if (response.ok) {
       const data = await response.json() as EGISQueryResponse;
       salesDataFeatures = data.features || [];
@@ -1367,6 +1388,9 @@ export const fetchPropertyDetailsByParcelIdHelper = async (
     }
   } catch (error) {
     console.log(`[EGISClient] Real estate query failed: ${realEstateQuery}`, error);
+    // Layer 13 is the property identity for this page. Optional layers may be
+    // missing, but a failed address fetch must not become a fake $0 parcel.
+    throw error;
   }
 
   const realEstateData = realEstateFeatures[0]?.attributes || {};
@@ -1687,7 +1711,7 @@ export const generatePropertyStaticMapImageFromGeometryHelper = async (parcelId:
         const fullExportUrl = `${exportUrl}?${exportParams.toString()}`;
         console.log(`[EGISClient] Requesting static map image from: ${fullExportUrl}`);
 
-        const response = await fetch(fullExportUrl);
+        const response = await egisFetch(fullExportUrl);
 
         if (response.ok) {
           // Get the image data as ArrayBuffer and convert to Buffer
@@ -1751,7 +1775,7 @@ export const fetchPropertyStaticMapImageByParcelIdHelper = async (parcelId: stri
     // First, let's check the map service information to understand available layers
     console.log("[EGISClient] Checking map service information...");
     const serviceInfoUrl = `${baseUrl}/0?f=json`;
-    const serviceInfoResponse = await fetch(serviceInfoUrl);
+    const serviceInfoResponse = await egisFetch(serviceInfoUrl);
     if (serviceInfoResponse.ok) {
       const serviceInfo = await serviceInfoResponse.json();
       console.log("[EGISClient] Map service layers:", serviceInfo.layers?.map((l: any) => ({id: l.id, name: l.name})));
@@ -1876,7 +1900,7 @@ export const fetchPropertyStaticMapImageByParcelIdHelper = async (parcelId: stri
         const fullExportUrl = `${exportUrl}?${exportParams.toString()}`;
         console.log(`[EGISClient] Requesting static map image from: ${fullExportUrl}`);
 
-        const response = await fetch(fullExportUrl);
+        const response = await egisFetch(fullExportUrl);
 
         if (response.ok) {
           // Get the image data as ArrayBuffer and convert to Buffer

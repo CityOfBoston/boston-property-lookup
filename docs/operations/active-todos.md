@@ -2,11 +2,18 @@
 
 Living checklist of work that is **known and deferred** (or in progress) for the current seasonal update. Update this file when items land or new gaps appear. Not a substitute for [annual-update.md](./annual-update.md); this is the short “what’s still open right now” board.
 
-Last reviewed: **2027-01-01** (FY2027 Q3 / actual tax period).
+Last reviewed: **2027-01-02** (FY2027 Q3 / details load failures).
 
 ---
 
 ## Open
+
+### 0. Property details EGIS 403s (2027-01-02)
+
+- [x] Confirmed EGIS is healthy from the public internet; prod `fetchPropertyDetailsByParcelId` gets HTTP 403 / retry exhaustion and used to return hollow “Address not available” pages.
+- [x] Code: send an EGIS User-Agent, fail the details load when Layer 13 cannot be read, show Back to search / Back to home.
+- [ ] Deploy **functions** and **frontend** for residents to get the UA fix and the error screen.
+- **Current state:** Search summaries can still return real addresses while details pages spin, then show empty placeholders.
 
 ### 1. FY2027 PDF form templates
 

@@ -42,7 +42,8 @@ Details: [domain/parcels-and-search.md](../domain/parcels-and-search.md).
 1. Route `/details?parcelId=…` (optional `date` for TimeChanger / FY simulation).  
 2. Callable `fetchPropertyDetailsByParcelId` aggregates EGIS layers for that parcel and FY/quarter.  
 3. Static map: generate once from geometry, cache PNG in Storage, return signed URL.  
-4. Frontend presenters + YAML content shape taxes, exemptions, abatements messaging for “now.”
+4. Frontend presenters + YAML content shape taxes, exemptions, abatements messaging for “now.”  
+5. If the details load fails, the page shows an error with **Back to search** and **Back to home**. Missing optional fields still render.
 
 Details: [domain/egis-data.md](../domain/egis-data.md), [domain/fiscal-year-and-taxes.md](../domain/fiscal-year-and-taxes.md).
 

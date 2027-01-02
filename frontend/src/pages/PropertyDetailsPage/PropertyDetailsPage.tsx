@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import PropertyDetailsLayout from '@layouts/PropertyDetailsLayout';
 import {
   OverviewSection,
@@ -41,6 +41,7 @@ export default function PropertyDetailsPage() {
   const analytics = useGoogleAnalytics();
   const performance = usePerformanceTracking('PropertyDetailsPage');
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const parcelId = searchParams.get('parcelId') || '';
   const { date } = useDateContext();
   const effectiveNow = useEffectiveNow();
@@ -85,13 +86,29 @@ export default function PropertyDetailsPage() {
     }
   }, [parcelId, date, fetchPropertyDetails, analytics, performance, propertyDetails]);
 
+  const goHome = () => navigate('/');
+  const goSearch = () => navigate('/');
+
+  const renderLoadError = (title: string, description: string) => (
+    <div className={styles.error}>
+      <h1>{title}</h1>
+      <p>{description}</p>
+      <div className={styles.errorActions}>
+        <button type="button" className={styles.errorButton} onClick={goSearch}>
+          {pageContent.error.backToSearch || 'Back to search'}
+        </button>
+        <button type="button" className={styles.errorButtonSecondary} onClick={goHome}>
+          {pageContent.error.backToHome || 'Back to home'}
+        </button>
+      </div>
+    </div>
+  );
+
   // If no parcelId is provided, show error
   if (!parcelId) {
-    return (
-      <div className={styles.error}>
-        <h1>{pageContent.error.title}</h1>
-        <p>{pageContent.error.description}</p>
-      </div>
+    return renderLoadError(
+      pageContent.error.title,
+      pageContent.error.description,
     );
   }
 
@@ -110,8 +127,16 @@ export default function PropertyDetailsPage() {
     return null;
   }
   
-  // Handle loading state
-  if (isLoading || error || !propertyDetails) {
+  // Failed loads used to keep the spinner up, which residents read as a hang.
+  if (error) {
+    return renderLoadError(
+      pageContent.error.loadFailedTitle || 'Unable to load this property',
+      pageContent.error.loadFailedDescription || 'We could not load the property details right now. You can go back to search or return home and try again.',
+    );
+  }
+
+  // Handle loading state. Missing optional EGIS fields still render below.
+  if (isLoading || !propertyDetails) {
     const loadingName = sectionNames?.loading?.name || "Loading";
     return (
       <div className={styles.propertyDetailsPage}>
@@ -122,7 +147,7 @@ export default function PropertyDetailsPage() {
             component: (
               <div className={styles.fullWidthLoadingContainer}>
                 <LoadingIndicator 
-                  message={error ? `Error: ${error.message}` : (pageContent?.loading?.message || "Loading property details...")} 
+                  message={pageContent?.loading?.message || "Loading property details..."} 
                   size="large" 
                 />
               </div>

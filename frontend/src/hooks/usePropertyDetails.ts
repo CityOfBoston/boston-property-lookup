@@ -26,8 +26,13 @@ export const usePropertyDetails = (): UsePropertyDetailsReturn => {
       
       
       const details = await fetchPropertyDetailsByParcelId(parcelId, date);
-      
-      
+
+      // A successful callable with no Layer 13 address is a failed load, not a
+      // real $0 parcel. Optional fields may still be missing on a good payload.
+      if (!details?.overview?.fullAddress || details.overview.fullAddress === "Address not available") {
+        throw new Error("Unable to load property details");
+      }
+
       setPropertyDetails(details);
     } catch (err) {
       console.error('[usePropertyDetails] Error fetching property details:', err);
